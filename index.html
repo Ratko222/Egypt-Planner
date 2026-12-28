@@ -455,8 +455,10 @@ async function exportPDF(){if(!marked.size){say('Mark some places first.');retur
  doc.setProperties({title:'Egypt trip plan',subject:'James Bond in Egypt plan',keywords:'EGYPTPLAN1:'+blob64,creator:'James Bond in Egypt map'});
  const need=h=>{if(y+h>282){doc.addPage();y=18}};
  const txt=(t,x,size,style,col,maxW)=>{doc.setFont('helvetica',style);doc.setFontSize(size);doc.setTextColor(...col);const ls=doc.splitTextToSize(lat1(t),maxW||W-x-M);need(ls.length*size*.42);doc.text(ls,x,y);y+=ls.length*size*.42;return ls.length};
- txt('James Bond in Egypt: my plan',M,22,'bold',[29,27,24]);y+=2;
+ const PN={a:'Plan A: Hurghada, Cairo, Luxor',b:'Plan B: Hurghada and Cairo',c:'Plan C: Hurghada, Cairo, Alexandria'}[curPlan()]||'Your own plan';
+ txt('James Bond in Egypt: '+PN,M,17,'bold',[29,27,24]);y+=2;
  txt(`${fmt(PLAN[0].date)} ${PLAN[0].date.getFullYear()} - ${fmt(PLAN[PLAN.length-1].date)} ${PLAN[PLAN.length-1].date.getFullYear()} · arriving and leaving from Hurghada · ${marked.size} places`,M,10.5,'normal',[93,90,82]);txt('Getting around: '+TRS.find(t=>t[0]==TR)[1]+'.',M,10.5,'normal',[93,90,82]);y+=4;
+ txt('Days in this plan',M,12.5,'bold',[29,27,24]);y+=1.5;PLAN.forEach((d,i)=>{const t=d.fixed&&!d.items.length?(i==0?'Arrival, Hurghada':'Departure from Hurghada'):i==0?'Arrival, '+d.r:d.free?'Free day':d.stay?'Cairo':!d.items.length&&d.tr?(d.ret?'Travel day back to Hurghada':'Travel day'):d.r;const s=d.items.length?': '+d.items.slice(0,4).map(p=>p.n.replace(/ \(approximate\)/,'')).join(', ')+(d.items.length>4?` and ${d.items.length-4} more`:''):'';txt(`${fmt(d.date)}   ${t}${s}`,M+2,9.5,'normal',[29,27,24]);y+=.8});y+=4;
  if(OVER.length){txt(`Does not fit in these dates: ${OVER.map(p=>p.i+' '+p.n).join(', ')}.`,M,9.5,'normal',[160,30,30]);y+=3}
  PLAN.forEach((d,i)=>{need(16);doc.setDrawColor(227,220,205);doc.line(M,y,W-M,y);y+=6;
   const title=d.fixed&&!d.items.length?(i==0?'Arrival':'Departure'):d.free?'Free day':d.stay?'Cairo':!d.items.length&&d.tr?'Travel day':d.r;
@@ -472,7 +474,7 @@ y+=2});
  if(PLAN.check.length){need(20);y+=4;txt('To book',M,13,'bold',[29,27,24]);y+=2;PLAN.check.forEach(([k,t,l])=>{txt((done[k]?'[x] ':'[  ] ')+t,M+4,10,'normal',[29,27,24]);[].concat(l||[]).filter(k=>LNK[k]).forEach(k=>{need(5);doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(31,111,139);doc.textWithLink(LNK[k][0],M+11,y,{url:LNK[k][0]});y+=4.5});y+=1.5})}
  need(14);y+=4;txt('Times are rough guides. To restore this plan, open the map, go to My plan and choose Import PDF, then pick this file.',M,8.5,'normal',[120,116,108]);
  const pages=doc.getNumberOfPages();for(let i=1;i<=pages;i++){doc.setPage(i);doc.setFontSize(8);doc.setTextColor(150,146,138);doc.text(`${i} / ${pages}`,W-M,292,{align:'right'})}
- const blob=doc.output('blob'),name='Egypt trip plan.pdf';
+ const blob=doc.output('blob'),name='Egypt trip plan'+({a:' - Plan A',b:' - Plan B',c:' - Plan C'}[curPlan()]||'')+'.pdf';
  let dl=null;try{dl=await window.claude?.use?.('downloads')}catch(e){}
  if(dl){try{await dl.save({filename:name,data:blob});say('PDF saved.')}catch(e){say(e?.code=='declined'?'Download cancelled.':'This view cannot save files. Open the map in a browser to export.')}return}
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);say('PDF downloaded.')}
