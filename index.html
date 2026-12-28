@@ -236,7 +236,7 @@ base.innerHTML='<g id="w">'+poly(GEO.land,'var(--land2)','stroke="var(--line)" s
 const W=$('w'),rivs=[...base.querySelectorAll('.riv')];
 let S={};try{S=window.claude?.hot?.data||{}}catch(e){}
 let filt='all',mode='all',sel=null,v={cx:0,cy:0,s:1},hits=[],planDay=-1;
-const SUGG={pins:{dah:0,gou:1,mar:1,saq:2,pyr:2,sph:2,gem:3,khk:3,fis:3,muz:3,tul:4,gay:4,has:4,rif:4,cit:4,azm:4,azp:4,kar:5,lmu:5,ltm:5,vok:6,hat:6,col:6,ram:6,med:6,fel:6},tr:'night'};
+const SUGG={pins:{dah:0,gou:1,mar:1,saq:2,pyr:2,sph:2,gem:3,khk:3,fis:3,muz:3,tul:4,gay:4,has:4,rif:4,cit:4,azm:4,azp:4,kar:5,lmu:5,ltm:5,vok:6,hat:6,col:6,ram:6,med:6,fel:6},tr:'tour'};
 const DEF=Object.keys(SUGG.pins);let marked=new Set(DEF);try{const s=localStorage.getItem('bond-egypt-marked-v8');if(s)marked=new Set(JSON.parse(s).filter(i=>byId[i]))}catch(e){}
 let pins={...SUGG.pins};try{const s=localStorage.getItem('bond-egypt-pins-v8');if(s)pins=JSON.parse(s)}catch(e){}
 let done={};try{done=JSON.parse(localStorage.getItem('bond-egypt-done')||'{}')}catch(e){}
@@ -328,13 +328,15 @@ const HRS={'Hurghada>Cairo and Giza':3,'Hurghada>Middle Egypt':5,'Hurghada>Luxor
 const NOTE={'Hurghada>Cairo and Giza':'Fly Hurghada to Cairo, about an hour in the air.','Hurghada>Luxor':'Drive Hurghada to Luxor, roughly 4 hours.','Hurghada>Middle Egypt':'Fly to Cairo, then drive south with a driver.','Hurghada>Aswan':'Fly to Aswan, or drive via Luxor.','Hurghada>Edfu and Kom Ombo':'Drive via Luxor, roughly 5 hours.','Hurghada>Abu Simbel':'Fly to Aswan or Abu Simbel.','Cairo and Giza>Middle Egypt':'Drive south with a driver: Meidum about 1.5 hours, Minya about 4.','Cairo and Giza>Luxor':'Overnight sleeper train from Cairo the evening before, or fly, about an hour.','Cairo and Giza>Aswan':'Fly to Aswan, about 1.5 hours.','Middle Egypt>Luxor':'Continue south by road to Luxor.','Luxor>Edfu and Kom Ombo':'Drive or cruise south; Edfu and Kom Ombo are on the way to Aswan.','Luxor>Aswan':'About 3\u20134 hours to Aswan by road or train.','Edfu and Kom Ombo>Aswan':'Continue to Aswan.','Luxor>Abu Simbel':'Head south to Aswan (about 3\u20134 hours) and stay the night before Abu Simbel.','Edfu and Kom Ombo>Abu Simbel':'Continue to Aswan and stay the night before Abu Simbel.','Cairo and Giza>Abu Simbel':'Fly to Aswan or Abu Simbel.','Aswan>Abu Simbel':'Long day trip: about 3\u20134 hours each way by road, or a short flight.','Cairo and Giza>Hurghada':'Evening flight back to Hurghada, about an hour.','Luxor>Hurghada':'Drive back to Hurghada, roughly 4 hours.','Aswan>Hurghada':'Fly back to Hurghada, or drive via Luxor.','Abu Simbel>Hurghada':'Back to Aswan, then on to Hurghada.','Middle Egypt>Hurghada':'Drive back to Cairo and fly to Hurghada.','Edfu and Kom Ombo>Hurghada':'Drive back to Hurghada via Luxor.'};
 let PLAN=[],OVER=[],MSG='';
 let TR=SUGG.tr;try{TR=localStorage.getItem('bond-egypt-tr-v8')||SUGG.tr}catch(e){}
-const TRS=[['flex','Not decided'],['fly','Fly'],['bus','Day bus or car'],['night','Night bus']];
+const TRS=[['flex','Not decided'],['fly','Fly'],['bus','Day bus or car'],['night','Night bus'],['tour','Tour there, bus back']];
+const NB=()=>TR=='night'||TR=='tour';
 const CAIROISH=r=>r=='Cairo and Giza'||r=='Middle Egypt';
-function leg(a,b,back){const h=back?b:a,o=back?a:b;if(back&&h=='Hurghada'&&o=='Luxor'&&TR=='night')return [0,'Night bus back to Hurghada, about 4\u20135 hours. Take an early-evening bus so you arrive before midnight, well ahead of your flight.'];if(!(h=='Hurghada'&&CAIROISH(o)))return null;const extra=o=='Middle Egypt'?(back?' from Cairo':', then drive south'):'';
+function leg(a,b,back){const h=back?b:a,o=back?a:b;if(back&&h=='Hurghada'&&o=='Luxor'&&NB())return [0,'Night bus back to Hurghada, about 4\u20135 hours. Take an early-evening bus so you arrive before midnight, well ahead of your flight.'];if(!(h=='Hurghada'&&CAIROISH(o)))return null;const extra=o=='Middle Egypt'?(back?' from Cairo':', then drive south'):'';
  const dir=back?'back to Hurghada':'Hurghada to Cairo';
  return {flex:[o=='Middle Egypt'?5:3,`${back?'Back to Hurghada':'Hurghada to Cairo'}: fly (about an hour), take a bus (6\u20137 hours, night buses run) or a car (about 5 hours)${extra}.`],
   fly:[o=='Middle Egypt'?5:3,`Fly ${dir}, about an hour in the air${extra}.`],
   bus:[o=='Middle Egypt'?9:7,`Bus or car ${dir}: about 6\u20137 hours by bus, roughly 5 by car${extra}.`],
+  tour:[back?0:1,back?`Night bus back to Hurghada${extra}: leave in the evening, arrive early next morning.`:`Organised trip from Hurghada: hotel pickup in the early hours, Saqqara and Giza with a guide and driver, then drop-off in Giza${extra}.`],
   night:[back?0:1,back?`Night bus back to Hurghada${extra}: leave in the evening, arrive early next morning.`:`Night bus Hurghada to Cairo, leaving the evening before; arrive early morning${extra}.`]}[TR]}
 const legHrs=(a,b,back)=>{const l=leg(a,b,back);return l?l[0]:(HRS[(back?a+'>Hurghada':a+'>'+b)]??(back?4:3))};
 const legNote=(a,b,back)=>{const l=leg(a,b,back);return l?l[1]:(back?NOTE[a+'>Hurghada']||'Travel back to Hurghada.':NOTE[a+'>'+b]||`Travel to ${b}.`)};
@@ -359,7 +361,7 @@ function buildPlan(){const all=[...marked].map(i=>byId[i]);const n=Math.round((T
  if(away.length>slots){away.slice(slots).forEach(c=>OVER.push(...c.items));away=away.slice(0,slots)}
  while(away.length){while(away.length&&!away[away.length-1].items.length&&!away[away.length-1].stay)away.pop();if(!away.length)break;
   const nye=Math.round((new Date(2026,11,31)-TRIP.arrive.date)/864e5);if(CAIROISH(away[away.length-1].r)&&A0+away.length-1<=nye&&away.length<slots){const di=A0+away.length;away.push({r:'Cairo and Giza',items:[],h:0,stay:1,tr:di==nye?'A free day in Cairo for New Year\u2019s Eve: add more Cairo places or keep it relaxed.':di>nye?'A free morning in Cairo after New Year\u2019s Eve.':'A free day in Cairo.'});continue}
-  const last=away[away.length-1],lr=last.r,tb=legHrs(lr,'Hurghada',1),bn=legNote(lr,'Hurghada',1);if(TR=='night'&&CAIROISH(lr))last.nightOut=1;
+  const last=away[away.length-1],lr=last.r,tb=legHrs(lr,'Hurghada',1),bn=legNote(lr,'Hurghada',1);if(NB()&&CAIROISH(lr))last.nightOut=1;
   if(last.h+tb<=9.5){last.back=bn;break}
   if(away.length<slots){away.push({r:'Hurghada',items:[],h:0,tr:bn,ret:1});break}
   OVER.push(...last.items);last.items=[];last.h=0}
@@ -373,7 +375,7 @@ function buildPlan(){const all=[...marked].map(i=>byId[i]);const n=Math.round((T
  const regOf=d=>{if(d.items.length){const c={};d.items.forEach(p=>c[preg(p)]=(c[preg(p)]||0)+p.d);return Object.entries(c).sort((a,b)=>b[1]-a[1])[0][0]}if(d.stay)return 'Cairo and Giza';if(d.ret)return 'Hurghada';return !d.free&&d.tr&&d.r?d.r:'Hurghada'};
  days.forEach(d=>{d.reg=regOf(d);if(!d.stay)d.tr='';d.back='';d.nightIn=0;d.nightOut=0});days[n].reg='Hurghada';
  for(let i=1;i<=n;i++){const d=days[i],pv=days[i-1].reg,cu=d.reg;if(cu==pv)continue;
-  if(cu=='Hurghada'){if(d.ret&&i<n){d.tr=legNote(pv,'Hurghada',1)}else{days[i-1].back=legNote(pv,'Hurghada',1);if(TR=='night'&&(CAIROISH(pv)||pv=='Luxor'))days[i-1].nightOut=1}}
+  if(cu=='Hurghada'){if(d.ret&&i<n){d.tr=legNote(pv,'Hurghada',1)}else{days[i-1].back=legNote(pv,'Hurghada',1);if(NB()&&(CAIROISH(pv)||pv=='Luxor'))days[i-1].nightOut=1}}
   else{const t=legNote(pv,cu);d.tr=d.stay?t+' '+d.tr:t;if(TR=='night'&&pv=='Hurghada'&&CAIROISH(cu))d.nightIn=1}
 }
  days.forEach((d,i)=>{if(i<n&&d.items.length)d.r=d.reg});
@@ -398,12 +400,12 @@ function buildPlan(){const all=[...marked].map(i=>byId[i]);const n=Math.round((T
  PLAN=days;PLAN.nights=nights;OVER.sort((a,b)=>P.indexOf(a)-P.indexOf(b));
  // checklist
  const has=i=>marked.has(i),regs=new Set(all.map(preg)),C=[];
- if(regs.has('Cairo and Giza')||regs.has('Middle Egypt')){const bk=days.some(d=>(d.back||d.ret)&&CAIROISH(d.reg)),ar=bk?'\u2194':'\u2192';C.push(['tr-cai'+(bk?'2':'1'),{flex:`Transport Hurghada ${ar} Cairo (flight, bus or car)`,fly:`Flights Hurghada ${ar} Cairo`,bus:`Bus or car Hurghada ${ar} Cairo`,night:`Night bus tickets Hurghada ${ar} Cairo${bk?', both ways':''}`}[TR],TR=='night'||TR=='bus'?'bus':null])};
+ if(regs.has('Cairo and Giza')||regs.has('Middle Egypt')){const bk=days.some(d=>(d.back||d.ret)&&CAIROISH(d.reg)),ar=bk?'\u2194':'\u2192';C.push(['tr-cai'+(bk?'2':'1'),{flex:`Transport Hurghada ${ar} Cairo (flight, bus or car)`,fly:`Flights Hurghada ${ar} Cairo`,bus:`Bus or car Hurghada ${ar} Cairo`,night:`Night bus tickets Hurghada ${ar} Cairo${bk?', both ways':''}`,tour:'Organised trip Hurghada \u2192 Saqqara and Giza (ask for one-way, drop-off in Giza)'}[TR],TR=='tour'?'tour':TR=='night'||TR=='bus'?'bus':null]);if(TR=='tour'&&bk)C.push(['tr-caih','Night bus Cairo \u2192 Hurghada','bus'])};
  if(regs.has('Luxor'))C.push(['tr-lux',regs.has('Cairo and Giza')?'Cairo \u2192 Luxor sleeper train (or a flight)':'Transfer Hurghada \u2192 Luxor',regs.has('Cairo and Giza')?'train':'bus']);
- if(days.some((d,i)=>d.back&&d.reg=='Luxor'))C.push(['tr-luxh',TR=='night'?'Night bus Luxor \u2192 Hurghada (early-evening departure)':'Car or bus Luxor \u2192 Hurghada','bus']);
+ if(days.some((d,i)=>d.back&&d.reg=='Luxor'))C.push(['tr-luxh',NB()?'Night bus Luxor \u2192 Hurghada (early-evening departure)':'Car or bus Luxor \u2192 Hurghada','bus']);
  if(regs.has('Aswan')||has('abu')||has('edf')||has('kom'))C.push(['tr-asw','Getting to Aswan (train, road or flight)']);
  if(regs.has('Middle Egypt'))C.push(['drv-mid','Driver for Middle Egypt']);
- if(has('saq')||has('dsh')||has('mei'))C.push(['drv-saq','Driver for Saqqara'+(has('dsh')?' and Dahshur':'')+(has('mei')?' and Meidum':'')]);
+ if((has('saq')||has('dsh')||has('mei'))&&!(TR=='tour'&&!has('dsh')&&!has('mei')))C.push(['drv-saq','Driver for Saqqara'+(has('dsh')?' and Dahshur':'')+(has('mei')?' and Meidum':'')]);
  if(has('gem'))C.push(['gem','Grand Egyptian Museum: timed ticket, online only (no tickets at the door)','gem']);
  if(has('pyr')||has('sph'))C.push(['sl','Sound and light show tickets at Giza (book ahead for New Year\u2019s Eve; or buy at the venue)','show']);
  if(has('pyr'))C.push(['gpi','Optional: inside the Great Pyramid, limited daily tickets','giza']);
@@ -460,7 +462,7 @@ async function shareLink(){if(!marked.size){say('Mark some places first.');retur
  if(inFrame&&/claude|anthropic/.test(location.hostname+document.referrer)){say('Your picks are now in the page link. Use Share at the top of this page and copy the link to send it.');return}
  const url=location.href.split('#')[0]+'#'+shareCode();try{await navigator.clipboard.writeText(url);say('Link copied. Anyone who opens it sees your picks and pins.')}catch(e){say('Copy this link: '+url)}}
 /* ---------- tickets ---------- */
-const LNK={bus:['https://go-bus.com','go-bus.com'],train:['https://abelatrains.com','abelatrains.com'],gem:['https://tickets.gem.eg','tickets.gem.eg'],giza:['https://egymonuments.com/details/Pyramids','egymonuments.com'],sites:['https://egymonuments.com/locations','egymonuments.com'],show:['https://www.headout.com/landmarks/sound-light-show-at-the-giza-pyramids-skip-the-line-tickets-e-32876/','Headout']};
+const LNK={tour:['https://www.pelago.com/en/activity/pzj65z15w-private-trip-to-saqqara-and-pyramids-of-giza-from-hurghada-hurghada','Pelago'],bus:['https://go-bus.com','go-bus.com'],train:['https://abelatrains.com','abelatrains.com'],gem:['https://tickets.gem.eg','tickets.gem.eg'],giza:['https://egymonuments.com/details/Pyramids','egymonuments.com'],sites:['https://egymonuments.com/locations','egymonuments.com'],show:['https://www.headout.com/landmarks/sound-light-show-at-the-giza-pyramids-skip-the-line-tickets-e-32876/','Headout']};
 const TKL={book:['Book ahead','tk-b'],online:['Online is easier','tk-o'],gate:['Pay at the gate','tk-g'],free:['No ticket','tk-f'],trip:['Book the trip','tk-t'],spot:['Arrange on the spot','tk-f']};
 const TK={gem:['book','Online only, for a set day and time, at tickets.gem.eg. There are no tickets at the door.'],
 pyr:['book','Plateau tickets can be bought at the gate or online at egymonuments.com; online avoids the queue and touts. Going inside the Great Pyramid has limited daily tickets that sell out in winter, so book that ahead. The evening sound and light show is a separate ticket: book it ahead, especially for New Year\u2019s Eve.'],
