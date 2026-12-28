@@ -246,8 +246,8 @@ base.innerHTML='<g id="w">'+poly(GEO.land,'var(--land2)','stroke="var(--line)" s
 const W=$('w'),rivs=[...base.querySelectorAll('.riv')];
 let S={};try{S=window.claude?.hot?.data||{}}catch(e){}
 let filt='all',mode='all',sel=null,v={cx:0,cy:0,s:1},hits=[],planDay=-1;
-const SUGG={pins:{dah:0,gou:1,mar:1,saq:2,pyr:2,sph:2,gem:3,khk:3,fis:3,muz:3,tul:4,gay:4,has:4,rif:4,cit:4,azm:4,azp:4,kar:5,lmu:5,ltm:5,fel:5,vok:6,hat:6,col:6,ram:6,med:6},tr:'tour'};
-const SUGGB={pins:{dah:0,gou:1,mar:1,saq:2,pyr:2,sph:2,gem:3,khk:3,fis:3,muz:3,tul:4,gay:4,has:4,rif:4,cit:4,azm:4,azp:4,nmc:5,han:5,ben:5,rom:5,cfe:5,dsh:6},tr:'tour'};
+const SUGG={pins:{dah:0,gou:1,mar:1,saq:2,pyr:2,sph:2,gem:3,khk:3,fis:3,muz:3,tul:4,gay:4,has:4,rif:4,cit:4,azm:4,kar:5,lmu:5,ltm:5,fel:5,vok:6,hat:6,col:6,ram:6,med:6},tr:'tour'};
+const SUGGB={pins:{dah:0,gou:1,mar:1,saq:2,pyr:2,sph:2,gem:3,khk:3,fis:3,muz:3,tul:4,gay:4,has:4,rif:4,cit:4,azm:4,azp:4,dsh:5,han:5,ben:5,rom:5,cfe:5,nmc:6},tr:'tour'};
 const SUGGC={pins:{dah:0,gou:1,mar:1,saq:2,pyr:2,sph:2,gem:3,khk:3,fis:3,muz:3,tul:4,gay:4,has:4,rif:4,cit:4,azm:4,cfe:4,qai:5,mur:5,dik:5,sho:5,pom:5,cor:5,bib:6,grm:6,anm:6,mon:6},tr:'tour'};
 let PL='a';try{PL=localStorage.getItem('bond-egypt-plan')||'a'}catch(e){}
 const SGS={a:SUGG,b:SUGGB,c:SUGGC};
@@ -414,16 +414,19 @@ function buildPlan(){const all=[...marked].map(i=>byId[i]);const n=Math.round((T
   if(/^Organised trip/.test(d.tr||''))w.push('Ask the driver to stop at your hotel after Giza so you can drop your bags and freshen up before the light show.');
   if(/^Organised trip/.test(d.tr||''))w.push('Pickup is in the early hours: wear warm layers and bring something to sleep on in the car.');
   if(d.nightOut)w.push('Night buses run strong air-con: keep a warm layer and a scarf with you.');
-  if(dow==0&&(ids.has('han')||ids.has('ben')))w.push('Sunday is the main service day at the Coptic churches: visit quietly during morning services, or later in the day.');
+  if(dow==0&&(ids.has('han')||ids.has('ben'))&&!ids.has('dsh'))w.push('Sunday is the main service day at the Coptic churches: visit quietly during morning services, or later in the day.');
   if(d.owl=='Cairo'&&d.h<=4&&d.items.length)w.push(`${d.items.length==1?d.items[0].n.split(':')[0]:'These'} in the morning; after that the day is yours: go back to a favourite or shop in Khan el-Khalili before the night bus.`);
+  if(d.nightOut&&!d.owl&&i<n)w.push('Check-out day: leave your bags at the hotel while you sightsee, and collect them before the bus.');
   if(d.owl)w.push('Check-out day before a midnight bus: ask the hotel to keep your bags until the evening, or pay for a late check-out.');
+  if(ids.has('bib')&&ids.has('mon'))w.push('Order: the Bibliotheca first, then the Graeco-Roman and National museums nearby. Montaza is about 30 minutes east by taxi, so keep it for last, only if you still have the energy.');
   if(ids.has('bib')&&dow>=0&&dow<=4)w.push('Bibliotheca Alexandrina: the library is open until 7pm, but its museums close around 4:45pm, so go before mid-afternoon.');
   if(d.owl)w.push('Buses leaving just after midnight are dated the next day on the ticket: make sure yours says 5 Jan if it leaves after 00:00.');
   {const nx=days[i+1];if(nx&&/^Organised trip/.test(nx.tr||''))w.push('Early night: the tour picks you up in the early hours tomorrow.')}
   if(ids.has('vok'))w.push('Start at 6am when the Valley of the Kings opens: it is cooler and much quieter before the tour buses arrive.');
   if(ids.has('tul')&&ids.has('cit'))w.push('Walking order: Ibn Tulun and Gayer-Anderson (next door), Sultan Hassan and Al-Rifai, up to the Citadel, then a taxi to Al-Azhar.');
+  if(ids.has('dsh')&&ids.has('han'))w.push('Dahshur first thing, then have the driver drop you in Coptic Cairo on the way back: by the afternoon the Sunday services are over.');
   if(ids.has('nmc')&&ids.has('han'))w.push('The civilisation museum and Coptic Cairo are 10 minutes apart by taxi: do the museum first, then the churches.');
-  if(ids.has('qai')&&ids.has('sho'))w.push('Route: from the train station walk to the Roman Amphitheatre, taxi to the catacombs and Pompey\u2019s Pillar, then to Qaitbay and the mosque, and finish on the Corniche at sunset.');
+  if(ids.has('qai')&&ids.has('sho'))w.push('Route: drop your bags at the hotel first, then from the train station area walk to the Roman Amphitheatre, taxi to the catacombs and Pompey\u2019s Pillar, then to Qaitbay and the mosque, and finish on the Corniche at sunset.');
   if(ids.has('fel')&&ids.has('ltm'))w.push('Take the felucca at sunset (around 5pm), then walk to Luxor Temple, which is lit up after dark.');
   if(d.date.getMonth()==0&&d.date.getDate()==3)w.push('Your wedding anniversary! Book somewhere special for dinner tonight.');
   if(d.date.getMonth()==11&&d.date.getDate()==31)w.push('New Year\u2019s Eve: book dinner or a Nile cruise ahead.');
@@ -432,7 +435,7 @@ function buildPlan(){const all=[...marked].map(i=>byId[i]);const n=Math.round((T
   if(d.mixed)w.push('A pinned place here is in a different area from the rest of the day.');
   if(i==0&&d.h>4.5)w.push('You land at 11:45, so only the afternoon is free.');
   d.warn=w});
- days.forEach((d,i)=>{const nx=days[i+1];if(nx&&/^Overnight sleeper train/.test(nx.tr||'')&&!d.back){d.back='Evening: overnight sleeper train to Luxor, leaving Cairo around 7:45pm (Giza station about half an hour later).';d.warn.push('Sleeper train tonight: bring a warm layer, the carriages get cold.')}});
+ days.forEach((d,i)=>{const nx=days[i+1];if(nx&&/^Overnight sleeper train/.test(nx.tr||'')&&!d.back){d.back='Evening: overnight sleeper train to Luxor, leaving Cairo around 7:45pm (Giza station about half an hour later).';d.warn.push('Sleeper train tonight: leave your bags at the hotel after check-out and pick them up before the train. If you\u2019re staying in Giza, board at Giza station instead of Ramses. Bring a warm layer, the carriages get cold.');nx.warn.unshift('After the night train: drop your bags at the hotel and have breakfast, then see Karnak in the morning before the crowds.')}});
  days.forEach((d,i)=>{if(d.nightIn&&i>0&&days[i-1].sleep)days[i-1].sleep='Night bus'});
  const nights={};days.slice(0,n).forEach(d=>{nights[d.sleep]=(nights[d.sleep]||0)+1});
  PLAN=days;PLAN.nights=nights;OVER.sort((a,b)=>P.indexOf(a)-P.indexOf(b));
