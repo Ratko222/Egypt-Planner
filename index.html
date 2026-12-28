@@ -248,7 +248,7 @@ let S={};try{S=window.claude?.hot?.data||{}}catch(e){}
 let filt='all',mode='all',sel=null,v={cx:0,cy:0,s:1},hits=[],planDay=-1;
 const SUGG={pins:{dah:0,gou:1,mar:1,saq:2,pyr:2,sph:2,gem:3,khk:3,fis:3,muz:3,tul:4,gay:4,has:4,rif:4,cit:4,azm:4,azp:4,kar:5,lmu:5,ltm:5,vok:6,hat:6,col:6,ram:6,med:6,fel:6},tr:'tour'};
 const SUGGB={pins:{dah:0,gou:1,mar:1,saq:2,pyr:2,sph:2,gem:3,khk:3,fis:3,muz:3,tul:4,gay:4,has:4,rif:4,cit:4,azm:4,azp:4,nmc:5,han:5,ben:5,rom:5,cfe:5,hmu:6,aqu:6},tr:'tour'};
-const SUGGC={pins:{dah:0,gou:1,mar:1,saq:2,pyr:2,sph:2,gem:3,khk:3,fis:3,muz:3,qai:4,mur:4,bib:4,dik:4,sho:4,pom:4,cor:4,tul:5,gay:5,has:5,rif:5,cit:5,azm:5,azp:5,hmu:6,aqu:6},tr:'tour'};
+const SUGGC={pins:{dah:0,gou:1,mar:1,saq:2,pyr:2,sph:2,gem:3,khk:3,fis:3,muz:3,qai:4,mur:4,bib:4,dik:4,sho:4,pom:4,cor:4,tul:5,gay:5,has:5,rif:5,cit:5,azm:5,cfe:5,hmu:6,aqu:6},tr:'tour'};
 let PL='a';try{PL=localStorage.getItem('bond-egypt-plan')||'a'}catch(e){}
 const SGS={a:SUGG,b:SUGGB,c:SUGGC};let SG=SGS[PL]||SUGG;
 const DEF=Object.keys(SUGG.pins);let marked=new Set(DEF);try{const s=localStorage.getItem('bond-egypt-marked-v8');if(s)marked=new Set(JSON.parse(s).filter(i=>byId[i]))}catch(e){}
