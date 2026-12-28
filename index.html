@@ -236,12 +236,12 @@ base.innerHTML='<g id="w">'+poly(GEO.land,'var(--land2)','stroke="var(--line)" s
 const W=$('w'),rivs=[...base.querySelectorAll('.riv')];
 let S={};try{S=window.claude?.hot?.data||{}}catch(e){}
 let filt='all',mode='all',sel=null,v={cx:0,cy:0,s:1},hits=[],planDay=-1;
-const SUGG={pins:{dah:0,gou:1,mar:1,saq:2,pyr:2,sph:2,gem:3,khk:3,fis:3,muz:3,tul:4,gay:4,has:4,rif:4,cit:4,azm:4,azp:4,kar:5,lmu:5,fel:5,ltm:5,vok:6,hat:6,col:6,ram:6,med:6},tr:'night'};
-const DEF=Object.keys(SUGG.pins);let marked=new Set(DEF);try{const s=localStorage.getItem('bond-egypt-marked-v7');if(s)marked=new Set(JSON.parse(s).filter(i=>byId[i]))}catch(e){}
-let pins={...SUGG.pins};try{const s=localStorage.getItem('bond-egypt-pins-v7');if(s)pins=JSON.parse(s)}catch(e){}
+const SUGG={pins:{dah:0,gou:1,mar:1,saq:2,pyr:2,sph:2,gem:3,khk:3,fis:3,muz:3,tul:4,gay:4,has:4,rif:4,cit:4,azm:4,azp:4,kar:5,lmu:5,ltm:5,vok:6,hat:6,col:6,ram:6,med:6,fel:6},tr:'night'};
+const DEF=Object.keys(SUGG.pins);let marked=new Set(DEF);try{const s=localStorage.getItem('bond-egypt-marked-v8');if(s)marked=new Set(JSON.parse(s).filter(i=>byId[i]))}catch(e){}
+let pins={...SUGG.pins};try{const s=localStorage.getItem('bond-egypt-pins-v8');if(s)pins=JSON.parse(s)}catch(e){}
 let done={};try{done=JSON.parse(localStorage.getItem('bond-egypt-done')||'{}')}catch(e){}
 const shareCode=()=>'p-'+[...(TR!='flex'?['t'+TRS.findIndex(t=>t[0]==TR)]:[]),...[...marked].filter(i=>!byId[i]?.own).map(i=>i+(pins[i]!=null?pins[i]:'')),...OWN.map(ownCode)].join('-');
-const saveMarks=()=>{Object.keys(pins).forEach(k=>{if(!marked.has(k))delete pins[k]});try{localStorage.setItem('bond-egypt-marked-v7',JSON.stringify([...marked]));localStorage.setItem('bond-egypt-pins-v7',JSON.stringify(pins))}catch(e){}try{history.replaceState(null,'',marked.size?'#'+shareCode():location.pathname+location.search)}catch(e){}};
+const saveMarks=()=>{Object.keys(pins).forEach(k=>{if(!marked.has(k))delete pins[k]});try{localStorage.setItem('bond-egypt-marked-v8',JSON.stringify([...marked]));localStorage.setItem('bond-egypt-pins-v8',JSON.stringify(pins))}catch(e){}try{history.replaceState(null,'',marked.size?'#'+shareCode():location.pathname+location.search)}catch(e){}};
 function fromCode(h){const m=String(h).replace(/^#/,'');if(!m.startsWith('p-'))return false;const ms=new Set(),ps={},own=[];let k=0;TR='flex';m.slice(2).split('-').forEach(t=>{const tt=t.match(/^t(\d)$/);if(tt){TR=(TRS[+tt[1]]||TRS[0])[0];return}const y=t.match(/^x(\d)(\d{2})(\d)(\d)(\d{6})(\d{6})([0-9a-f]*)(?:z(\d+))?$/);if(y){const id='u'+(++k);let n='';try{n=unhex(y[7])}catch(e){}own.push({id,n:n||'Activity',a:ALIST[+y[1]]||'Hurghada',d:+y[2]/2,e:y[3]=='1',t:'',lat:+y[5]/1e4,lon:+y[6]/1e4});if(y[4]=='1')ms.add(id);if(y[8])ps[id]=+y[8];return}const x=t.match(/^([a-z]+)(\d*)$/);if(x&&byId[x[1]]&&byId[x[1]].c!='base'){ms.add(x[1]);if(x[2]!=='')ps[x[1]]=+x[2]}});OWN=own;saveOwn();recode();marked=ms;pins=ps;return true}
 const size=()=>[map.clientWidth,map.clientHeight];
 const scope=()=>P.filter(p=>filt=='all'||p.c=='base'||(filt=='bond'?p.b:filt=='mine'?marked.has(p.id):filt=='tix'?(tk(p)&&(tk(p)[0]=='book'||tk(p)[0]=='trip')):p.c=='see'||p.c=='own'));
@@ -327,10 +327,10 @@ const fmt=d=>d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'
 const HRS={'Hurghada>Cairo and Giza':3,'Hurghada>Middle Egypt':5,'Hurghada>Luxor':4,'Hurghada>Edfu and Kom Ombo':5,'Hurghada>Aswan':4,'Hurghada>Abu Simbel':5,'Cairo and Giza>Middle Egypt':2,'Cairo and Giza>Luxor':3,'Cairo and Giza>Edfu and Kom Ombo':4,'Cairo and Giza>Aswan':3.5,'Cairo and Giza>Abu Simbel':4,'Middle Egypt>Luxor':3,'Middle Egypt>Edfu and Kom Ombo':4,'Middle Egypt>Aswan':5,'Luxor>Edfu and Kom Ombo':1.5,'Luxor>Aswan':3.5,'Luxor>Abu Simbel':5,'Edfu and Kom Ombo>Aswan':2,'Edfu and Kom Ombo>Abu Simbel':4,'Aswan>Abu Simbel':0,'Cairo and Giza>Hurghada':3,'Middle Egypt>Hurghada':5,'Luxor>Hurghada':4,'Edfu and Kom Ombo>Hurghada':4.5,'Aswan>Hurghada':4,'Abu Simbel>Hurghada':4};
 const NOTE={'Hurghada>Cairo and Giza':'Fly Hurghada to Cairo, about an hour in the air.','Hurghada>Luxor':'Drive Hurghada to Luxor, roughly 4 hours.','Hurghada>Middle Egypt':'Fly to Cairo, then drive south with a driver.','Hurghada>Aswan':'Fly to Aswan, or drive via Luxor.','Hurghada>Edfu and Kom Ombo':'Drive via Luxor, roughly 5 hours.','Hurghada>Abu Simbel':'Fly to Aswan or Abu Simbel.','Cairo and Giza>Middle Egypt':'Drive south with a driver: Meidum about 1.5 hours, Minya about 4.','Cairo and Giza>Luxor':'Overnight sleeper train from Cairo the evening before, or fly, about an hour.','Cairo and Giza>Aswan':'Fly to Aswan, about 1.5 hours.','Middle Egypt>Luxor':'Continue south by road to Luxor.','Luxor>Edfu and Kom Ombo':'Drive or cruise south; Edfu and Kom Ombo are on the way to Aswan.','Luxor>Aswan':'About 3\u20134 hours to Aswan by road or train.','Edfu and Kom Ombo>Aswan':'Continue to Aswan.','Luxor>Abu Simbel':'Head south to Aswan (about 3\u20134 hours) and stay the night before Abu Simbel.','Edfu and Kom Ombo>Abu Simbel':'Continue to Aswan and stay the night before Abu Simbel.','Cairo and Giza>Abu Simbel':'Fly to Aswan or Abu Simbel.','Aswan>Abu Simbel':'Long day trip: about 3\u20134 hours each way by road, or a short flight.','Cairo and Giza>Hurghada':'Evening flight back to Hurghada, about an hour.','Luxor>Hurghada':'Drive back to Hurghada, roughly 4 hours.','Aswan>Hurghada':'Fly back to Hurghada, or drive via Luxor.','Abu Simbel>Hurghada':'Back to Aswan, then on to Hurghada.','Middle Egypt>Hurghada':'Drive back to Cairo and fly to Hurghada.','Edfu and Kom Ombo>Hurghada':'Drive back to Hurghada via Luxor.'};
 let PLAN=[],OVER=[],MSG='';
-let TR=SUGG.tr;try{TR=localStorage.getItem('bond-egypt-tr-v7')||SUGG.tr}catch(e){}
+let TR=SUGG.tr;try{TR=localStorage.getItem('bond-egypt-tr-v8')||SUGG.tr}catch(e){}
 const TRS=[['flex','Not decided'],['fly','Fly'],['bus','Day bus or car'],['night','Night bus']];
 const CAIROISH=r=>r=='Cairo and Giza'||r=='Middle Egypt';
-function leg(a,b,back){const h=back?b:a,o=back?a:b;if(!(h=='Hurghada'&&CAIROISH(o)))return null;const extra=o=='Middle Egypt'?(back?' from Cairo':', then drive south'):'';
+function leg(a,b,back){const h=back?b:a,o=back?a:b;if(back&&h=='Hurghada'&&o=='Luxor'&&TR=='night')return [0,'Night bus back to Hurghada, about 4\u20135 hours. Take an early-evening bus so you arrive before midnight, well ahead of your flight.'];if(!(h=='Hurghada'&&CAIROISH(o)))return null;const extra=o=='Middle Egypt'?(back?' from Cairo':', then drive south'):'';
  const dir=back?'back to Hurghada':'Hurghada to Cairo';
  return {flex:[o=='Middle Egypt'?5:3,`${back?'Back to Hurghada':'Hurghada to Cairo'}: fly (about an hour), take a bus (6\u20137 hours, night buses run) or a car (about 5 hours)${extra}.`],
   fly:[o=='Middle Egypt'?5:3,`Fly ${dir}, about an hour in the air${extra}.`],
@@ -373,7 +373,7 @@ function buildPlan(){const all=[...marked].map(i=>byId[i]);const n=Math.round((T
  const regOf=d=>{if(d.items.length){const c={};d.items.forEach(p=>c[preg(p)]=(c[preg(p)]||0)+p.d);return Object.entries(c).sort((a,b)=>b[1]-a[1])[0][0]}if(d.stay)return 'Cairo and Giza';if(d.ret)return 'Hurghada';return !d.free&&d.tr&&d.r?d.r:'Hurghada'};
  days.forEach(d=>{d.reg=regOf(d);if(!d.stay)d.tr='';d.back='';d.nightIn=0;d.nightOut=0});days[n].reg='Hurghada';
  for(let i=1;i<=n;i++){const d=days[i],pv=days[i-1].reg,cu=d.reg;if(cu==pv)continue;
-  if(cu=='Hurghada'){if(d.ret&&i<n){d.tr=legNote(pv,'Hurghada',1)}else{days[i-1].back=legNote(pv,'Hurghada',1);if(TR=='night'&&CAIROISH(pv))days[i-1].nightOut=1}}
+  if(cu=='Hurghada'){if(d.ret&&i<n){d.tr=legNote(pv,'Hurghada',1)}else{days[i-1].back=legNote(pv,'Hurghada',1);if(TR=='night'&&(CAIROISH(pv)||pv=='Luxor'))days[i-1].nightOut=1}}
   else{const t=legNote(pv,cu);d.tr=d.stay?t+' '+d.tr:t;if(TR=='night'&&pv=='Hurghada'&&CAIROISH(cu))d.nightIn=1}
 }
  days.forEach((d,i)=>{if(i<n&&d.items.length)d.r=d.reg});
@@ -400,7 +400,7 @@ function buildPlan(){const all=[...marked].map(i=>byId[i]);const n=Math.round((T
  const has=i=>marked.has(i),regs=new Set(all.map(preg)),C=[];
  if(regs.has('Cairo and Giza')||regs.has('Middle Egypt')){const bk=days.some(d=>(d.back||d.ret)&&CAIROISH(d.reg)),ar=bk?'\u2194':'\u2192';C.push(['tr-cai'+(bk?'2':'1'),{flex:`Transport Hurghada ${ar} Cairo (flight, bus or car)`,fly:`Flights Hurghada ${ar} Cairo`,bus:`Bus or car Hurghada ${ar} Cairo`,night:`Night bus tickets Hurghada ${ar} Cairo${bk?', both ways':''}`}[TR]])};
  if(regs.has('Luxor'))C.push(['tr-lux',regs.has('Cairo and Giza')?'Cairo \u2192 Luxor sleeper train (or a flight)':'Transfer Hurghada \u2192 Luxor']);
- if(days.some((d,i)=>d.back&&d.reg=='Luxor'))C.push(['tr-luxh','Car or bus Luxor \u2192 Hurghada']);
+ if(days.some((d,i)=>d.back&&d.reg=='Luxor'))C.push(['tr-luxh',TR=='night'?'Night bus Luxor \u2192 Hurghada (early-evening departure)':'Car or bus Luxor \u2192 Hurghada']);
  if(regs.has('Aswan')||has('abu')||has('edf')||has('kom'))C.push(['tr-asw','Getting to Aswan (train, road or flight)']);
  if(regs.has('Middle Egypt'))C.push(['drv-mid','Driver for Middle Egypt']);
  if(has('saq')||has('dsh')||has('mei'))C.push(['drv-saq','Driver for Saqqara'+(has('dsh')?' and Dahshur':'')+(has('mei')?' and Meidum':'')]);
@@ -450,7 +450,7 @@ y+=2});
 async function importFile(f){if(!f)return;try{const buf=await f.arrayBuffer();const raw=new TextDecoder('latin1').decode(buf);let data=null;
   const m=raw.match(/EGYPTPLAN1:([A-Za-z0-9+\/=]+)/);if(m)data=JSON.parse(decodeURIComponent(escape(atob(m[1]))));else if(/^\s*\{/.test(raw))data=JSON.parse(raw);
   if(!data||!Array.isArray(data.marked)){say('That file has no plan in it. Use a PDF exported from this map.');return}
-  if(data.tr&&TRS.some(t=>t[0]==data.tr)){TR=data.tr;try{localStorage.setItem('bond-egypt-tr-v7',TR)}catch(x){}}if(Array.isArray(data.own)){OWN=data.own.filter(o=>o&&o.id&&o.n&&ALIST.includes(o.a));saveOwn();recode()}const ids=data.marked.filter(i=>byId[i]&&byId[i].c!='base');marked=new Set(ids);pins={};if(data.pins)Object.entries(data.pins).forEach(([k,v])=>{if(marked.has(k)&&Number.isInteger(v))pins[k]=v});saveMarks();buildPlan();planDay=-1;select(null);MSG=`Imported ${ids.length} place${ids.length==1?'':'s'} from ${f.name}.`;list();draw();if(ids.length)fit([...ids,'hrg'])}
+  if(data.tr&&TRS.some(t=>t[0]==data.tr)){TR=data.tr;try{localStorage.setItem('bond-egypt-tr-v8',TR)}catch(x){}}if(Array.isArray(data.own)){OWN=data.own.filter(o=>o&&o.id&&o.n&&ALIST.includes(o.a));saveOwn();recode()}const ids=data.marked.filter(i=>byId[i]&&byId[i].c!='base');marked=new Set(ids);pins={};if(data.pins)Object.entries(data.pins).forEach(([k,v])=>{if(marked.has(k)&&Number.isInteger(v))pins[k]=v});saveMarks();buildPlan();planDay=-1;select(null);MSG=`Imported ${ids.length} place${ids.length==1?'':'s'} from ${f.name}.`;list();draw();if(ids.length)fit([...ids,'hrg'])}
  catch(e){say('Could not read that file. Use a PDF exported from this map.')}}
 $('file').addEventListener('change',e=>{importFile(e.target.files[0]);e.target.value=''});
 $('list').addEventListener('change',e=>{const s=e.target.closest('[data-mv]');if(s){const id=s.dataset.mv,v=s.value;if(v==='')return;if(v==='auto')delete pins[id];else pins[id]=+v;saveMarks();buildPlan();list();draw();return}
@@ -540,7 +540,7 @@ function list(){
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(!b||b.dataset.m==mode)return;if(mode=='add')stopPlacing();mode=b.dataset.m;document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));planDay=-1;select(null);list();if(mode=='plan'&&marked.size)fit([...marked,'hrg']);else draw()};
 $('chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;filt=b.dataset.f;if(sel&&!scope().includes(sel))select(null);list();draw()};
 $('list').onclick=e=>{const st=e.target.closest('[data-star]');if(st){toggle(st.dataset.star);return}
- const tb=e.target.closest('[data-tr]');if(tb){TR=tb.dataset.tr;try{localStorage.setItem('bond-egypt-tr-v7',TR)}catch(x){}saveMarks();buildPlan();list();draw();return}
+ const tb=e.target.closest('[data-tr]');if(tb){TR=tb.dataset.tr;try{localStorage.setItem('bond-egypt-tr-v8',TR)}catch(x){}saveMarks();buildPlan();list();draw();return}
  if(e.target.id=='addown'){openForm(null);return}
  if(e.target.id=='fplace'){startPlacing();return}
  if(e.target.id=='fcancel'){closeForm();return}
@@ -548,7 +548,7 @@ $('list').onclick=e=>{const st=e.target.closest('[data-star]');if(st){toggle(st.
  if(e.target.id=='share'){shareLink();return}
  if(e.target.id=='exp'){exportPDF();return}
  if(e.target.id=='imp'){$('file').click();return}
- if(['clr','all','bond'].includes(e.target.id)){const k=e.target.id;marked=k=='clr'?new Set():k=='all'?new Set(P.filter(p=>p.c!='base').map(p=>p.id)):new Set(DEF);if(k=='bond'){pins={...SUGG.pins};TR=SUGG.tr;try{localStorage.setItem('bond-egypt-tr-v7',TR)}catch(x){}}else if(k=='clr')pins={};saveMarks();buildPlan();planDay=-1;select(null);list();draw();return}
+ if(['clr','all','bond'].includes(e.target.id)){const k=e.target.id;marked=k=='clr'?new Set():k=='all'?new Set(P.filter(p=>p.c!='base').map(p=>p.id)):new Set(DEF);if(k=='bond'){pins={...SUGG.pins};TR=SUGG.tr;try{localStorage.setItem('bond-egypt-tr-v8',TR)}catch(x){}}else if(k=='clr')pins={};saveMarks();buildPlan();planDay=-1;select(null);list();draw();return}
  const d=e.target.closest('[data-day]');if(d){planDay=+d.dataset.day;select(null);list();const ids=PLAN[planDay].items.map(p=>p.id);if(PLAN[planDay].r=='Hurghada'||PLAN[planDay].back)ids.push('hrg');fit(ids);return}
  const b=e.target.closest('.it');if(b){select(b.dataset.id,true);if(innerWidth<=860)map.scrollIntoView({behavior:'smooth'})}};
 $('areas').innerHTML=AREAS.map(([t],i)=>`<button data-i="${i}">${t}</button>`).join('');
@@ -566,7 +566,7 @@ const ro=new ResizeObserver(()=>draw());ro.observe(map);
 function snap(){try{window.claude?.hot?.snapshot?.(()=>({v,filt,mode,planDay,sel:sel?.id||null,marked:[...marked],pins}))}catch(e){}}
 addEventListener('keydown',e=>{if(e.key=='Escape')select(null)});
 if(S.marked)marked=new Set(S.marked.filter(i=>byId[i]));if(S.pins)pins=S.pins;
-let fromLink=false;try{fromLink=fromCode(location.hash)}catch(e){}if(fromLink){MSG='Loaded a shared plan from the link.';try{localStorage.setItem('bond-egypt-marked-v7',JSON.stringify([...marked]));localStorage.setItem('bond-egypt-pins-v7',JSON.stringify(pins))}catch(e){}}
+let fromLink=false;try{fromLink=fromCode(location.hash)}catch(e){}if(fromLink){MSG='Loaded a shared plan from the link.';try{localStorage.setItem('bond-egypt-marked-v8',JSON.stringify([...marked]));localStorage.setItem('bond-egypt-pins-v8',JSON.stringify(pins))}catch(e){}}
 addEventListener('hashchange',()=>{if(fromCode(location.hash)){buildPlan();list();draw()}});
 buildPlan();
 {let seen=false;try{seen=!!localStorage.getItem('bond-egypt-tut')}catch(e){}if(!seen&&!S.v)setTimeout(()=>tutShow(0),300)}
