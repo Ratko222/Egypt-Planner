@@ -247,7 +247,7 @@ const W=$('w'),rivs=[...base.querySelectorAll('.riv')];
 let S={};try{S=window.claude?.hot?.data||{}}catch(e){}
 let filt='all',mode='all',sel=null,v={cx:0,cy:0,s:1},hits=[],planDay=-1;
 const SUGG={pins:{dah:0,gou:1,mar:1,saq:2,pyr:2,sph:2,gem:3,khk:3,fis:3,muz:3,tul:4,gay:4,has:4,rif:4,cit:4,azm:4,azp:4,kar:5,lmu:5,ltm:5,fel:5,vok:6,hat:6,col:6,ram:6,med:6},tr:'tour'};
-const SUGGB={pins:{dah:0,gou:1,mar:1,saq:2,pyr:2,sph:2,gem:3,khk:3,fis:3,muz:3,tul:4,gay:4,has:4,rif:4,cit:4,azm:4,azp:4,nmc:5,han:5,ben:5,rom:5,cfe:5},tr:'tour'};
+const SUGGB={pins:{dah:0,gou:1,mar:1,saq:2,pyr:2,sph:2,gem:3,khk:3,fis:3,muz:3,tul:4,gay:4,has:4,rif:4,cit:4,azm:4,azp:4,nmc:5,han:5,ben:5,rom:5,cfe:5,dsh:6},tr:'tour'};
 const SUGGC={pins:{dah:0,gou:1,mar:1,saq:2,pyr:2,sph:2,gem:3,khk:3,fis:3,muz:3,tul:4,gay:4,has:4,rif:4,cit:4,azm:4,cfe:4,qai:5,mur:5,bib:5,dik:5,sho:5,pom:5,cor:5,grm:6,anm:6,mon:6},tr:'tour'};
 let PL='a';try{PL=localStorage.getItem('bond-egypt-plan')||'a'}catch(e){}
 const SGS={a:SUGG,b:SUGGB,c:SUGGC};
@@ -413,6 +413,7 @@ function buildPlan(){const all=[...marked].map(i=>byId[i]);const n=Math.round((T
   if(/^Organised trip/.test(d.tr||''))w.push('Pickup is in the early hours: wear warm layers and bring something to sleep on in the car.');
   if(d.nightOut)w.push('Night buses run strong air-con: keep a warm layer and a scarf with you.');
   if(dow==0&&(ids.has('han')||ids.has('ben')))w.push('Sunday is the main service day at the Coptic churches: visit quietly during morning services, or later in the day.');
+  if(d.owl=='Cairo'&&d.h<=4&&d.items.length)w.push(`${d.items.length==1?d.items[0].n.split(':')[0]:'These'} in the morning; after that the day is yours: go back to a favourite or shop in Khan el-Khalili before the night bus.`);
   if(d.owl)w.push('Buses leaving just after midnight are dated the next day on the ticket: make sure yours says 5 Jan if it leaves after 00:00.');
   {const nx=days[i+1];if(nx&&/^Organised trip/.test(nx.tr||''))w.push('Early night: the tour picks you up in the early hours tomorrow.')}
   if(ids.has('vok'))w.push('Start at 6am when the Valley of the Kings opens: it is cooler and much quieter before the tour buses arrive.');
